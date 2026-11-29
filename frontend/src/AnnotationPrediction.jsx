@@ -4,10 +4,11 @@ import {percentage} from './PredictionResult.jsx';
 export default function AnnotationPrediction({selected}) {
  const id=selected?.data?.variation_id;
  const {data:state,error,refresh,checkedAt}=useCurrentResource(id?`/api/variants/${id}/annotation-prediction`:null);
- if(!id)return null;
- return <section className="panel" aria-label="Annotation model prediction">
+ return <section id="current-prediction" className="panel" aria-label="Current model prediction">
   <p className="eyebrow">CURRENT ANNOTATION MODEL · RESEARCH</p>
   <h2>Current model prediction</h2>
+  {!id&&<p>Search for a variant and select it to see the current model’s prediction.</p>}
+  {id&&<>
   <button className="secondary" onClick={refresh}>Refresh prediction</button>
   {error?<p role="alert">{error}</p>:!state?<p role="status">Loading annotation evidence…</p>:state.status!=='available'?<p>{state.reason}</p>:<>
    <p className="footnote">Model: {state.model_id} · Checked {checkedAt?.toLocaleTimeString()}</p>
@@ -18,7 +19,8 @@ export default function AnnotationPrediction({selected}) {
    {state.disagrees_with_recorded&&<p className="prediction-warning">This estimate differs from the recorded classification. Review the original evidence.</p>}
    <p>Saved test accuracy: {percentage(state.evaluation.accuracy)} · Balanced accuracy: {percentage(state.evaluation.balanced_accuracy)} · Macro F1: {state.evaluation.macro_f1.toFixed(3)} · {state.test_count.toLocaleString()} matched test variants.</p>
    <p>Model cohort: {state.cohort_membership}. Training-record predictions are not independent validation.</p>
-   <details><summary>Coverage and interpretation</summary><p>{state.scope}</p><p>{state.caution}</p><p>Class estimates are not the probability of developing a disease. This model is separate from the sequence-based disease annotation rankings.</p></details>
+   <details><summary>Coverage and interpretation</summary><p>{state.scope}</p><p>{state.caution}</p><p>Class estimates are not the probability of developing a disease.</p></details>
+  </>}
   </>}
  </section>;
 }

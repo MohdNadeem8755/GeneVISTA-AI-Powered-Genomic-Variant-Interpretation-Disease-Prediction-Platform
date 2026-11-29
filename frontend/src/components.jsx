@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { stateLabels } from './api.js';
 import { DnaLogo } from './DnaAnimation.jsx';
-import {PredictionSummary,percentage} from './PredictionResult.jsx';
 
 export function Badge({ state, label }) {
   return <span className={`badge ${Object.hasOwn(stateLabels, state) ? state : ''}`}>{label || stateLabels[state] || 'Unavailable'}</span>;
@@ -10,7 +9,7 @@ export function Sidebar({ motion }) {
   return <aside className="sidebar">
     <a className="brand" href="#overview" aria-label="GeneVISTA home"><DnaLogo motion={motion} />Gene<span>VISTA</span></a>
     <div className="brand-caption">Genomic Variant Intelligence</div>
-    <nav aria-label="Main navigation"><a href="#explorer">Variant search</a><a href="#predictions">Disease evidence</a><a href="#disease-ranking">Disease model</a><a href="#annotation-model-quality">Model accuracy</a><a href="#molecular">Molecular studio</a><a href="#settings">Settings</a></nav>
+    <nav aria-label="Main navigation"><a href="#explorer">Variant search</a><a href="#current-prediction">Current model</a><a href="#annotation-model-quality">Model metrics</a><a href="#molecular">Molecular studio</a><a href="#settings">Settings</a></nav>
   </aside>;
 }
 export function Stats({ data }) {
@@ -28,12 +27,11 @@ export function Results({ result, loading, onMore, onSelect }) {
   if (!result?.items.length) return null;
   return <section className="panel" aria-label="Search results">
     <div className="section-heading"><div><p className="eyebrow">SEARCH RESULTS</p><h2>{result.search_type === 'variant_id' ? `Variant ${result.query}` : `${result.query.toUpperCase()} variants`}</h2></div><span className="muted">{result.items.length.toLocaleString()} shown</span></div>
-    <div className="table-scroll"><table><thead><tr><th>VARIANT ID</th><th>GENE</th><th>VARIANT NAME</th><th>RECORDED CLASSIFICATION</th><th>PREDICTED CLASS · RESEARCH</th><th><span className="sr-only">Action</span></th></tr></thead>
+    <div className="table-scroll"><table><thead><tr><th>VARIANT ID</th><th>GENE</th><th>VARIANT NAME</th><th>RECORDED CLASSIFICATION</th><th><span className="sr-only">Action</span></th></tr></thead>
       <tbody>{result.items.map(item => <tr key={item.variation_id}>
         <td className="id">{item.variation_id}</td><td>{item.latest_details?.gene_symbol || '—'}</td>
         <td className="name">{item.latest_details?.name || 'Latest retained details unavailable; timeline available.'}</td>
         <td><Badge state={item.latest_details?.clinical_state || item.timeline?.at(-1)?.state} label={item.latest_details?.clinical_significance} /></td>
-        <td>{item.prediction?.status==='available'?<><strong>{item.prediction.predicted_class}</strong><small className="prediction-table-percent">{percentage(item.prediction.top_probability)} model estimate</small></>:item.prediction?.reason||'Select to calculate'}</td>
         <td><button className="view-button" aria-label={`View variant ${item.variation_id}`} onClick={() => onSelect(item.variation_id)}>View →</button></td>
       </tr>)}</tbody></table></div>
     <div className="table-footer"><span className="muted">Gene search includes retained latest-snapshot records.</span>{result.next_after_id !== null && <button className="secondary" disabled={loading} onClick={onMore}>{loading ? 'Loading…' : 'Load more'}</button>}</div>
@@ -60,8 +58,7 @@ export function Detail({ selected, onClose, onRetry }) {
     {selected.data && <div className="detail-content">
       <p className="variant-name">{details?.name || 'This variant has historical observations but no retained latest-snapshot details.'}</p>
       <dl className="detail-fields">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Unavailable'}</dd></div>)}</dl>
-      <PredictionSummary prediction={selected.data.prediction} />
-      <details className="historical-details"><summary>Observed classification history</summary><p className="footnote">Historical evidence is separate from the prediction above.</p>
+      <details className="historical-details"><summary>Observed classification history</summary><p className="footnote">This is the recorded ClinVar history, separate from the active model’s estimate.</p>
       <div className="timeline" aria-label="Six snapshot observations">{selected.data.timeline.map(observation =>
         <div className="timeline-item" key={observation.snapshot}><time dateTime={observation.snapshot}>{observation.snapshot}</time><Badge state={observation.state} label={observation.snapshot===details?.snapshot?details.clinical_significance:undefined} /></div>
       )}</div>
