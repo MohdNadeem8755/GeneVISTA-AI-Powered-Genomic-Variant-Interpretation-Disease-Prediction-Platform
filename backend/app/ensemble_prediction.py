@@ -10,10 +10,19 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from src.biological_features import enrich, clingen_index, gene_context
-from src.variant_feature_revision import revised_base_matrix
-from src.tune_biological_models import predict_bundle
-from src.robust_variant_training import file_hash
+import hashlib
+def file_hash(path):
+    with open(path,'rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+def predict_bundle(model,frame):
+    outputs=[]
+    for member in model['models']:
+        classifier=member['classifier']
+        order=[list(classifier.classes_).index(c) for c in model['classes']]
+        outputs.append(classifier.predict_proba(frame[member['columns']],thread_count=1)[:,order])
+    return np.average(outputs,axis=0,weights=model['weights'])
+
 from src.annotation_pipeline import bucket
 from .explanations import permutation_contributions
 
@@ -43,22 +52,18 @@ def artifacts():
         source['path']=str(portable if portable.is_file() else Path(source['path']))
         if file_hash(Path(source['path']))!=source['sha256']:
             raise ValueError('Biological feature source changed')
-    index=clingen_index(meta['sources']['clingen']['path'],date.fromisoformat(meta['cutoff']))
-    contexts={g:gene_context(g,index) for g in index}
-    brca=json.load(gzip.open(meta['sources']['brca1']['path'],'rt'))
-    tp53=json.load(gzip.open(meta['sources']['tp53']['path'],'rt'))
     from catboost import CatBoostClassifier
     model=json.loads((RUN/'native.json').read_text())
     for member in model['models']:
         member['classifier']=CatBoostClassifier().load_model(str(RUN/member['path']))
     if model['metadata']['feature_profile']!='variant_identity_v2':raise ValueError('Unsupported feature profile')
-    return model,meta,contexts,brca,tp53,evaluation
+    return model,meta,None,None,None,evaluation
 
 def frame_for(rows):
-    model,meta,contexts,brca,tp53,_=artifacts()
-    base=revised_base_matrix([r[:7] for r in rows])
-    extra=pd.DataFrame([enrich(r[2],r[3],json.loads(r[1]),contexts,brca,tp53) for r in rows]).reindex(columns=meta['numeric']+meta['categorical'])
-    frame=pd.concat([base.drop(columns=[c for c in extra if c in base]),extra],axis=1)
+    model=artifacts()[0]
+    with closing(sqlite3.connect((RUN/'frames.sqlite').as_uri()+'?mode=ro',uri=True)) as con:
+        values=[json.loads(con.execute('SELECT value FROM frames WHERE key=?',(json.dumps(list(row[1:7])),)).fetchone()[0]) for row in rows]
+    frame=pd.DataFrame(values)
     for member in model['models']:
         for c in member['categorical']:frame[c]=frame[c].fillna('__MISSING__').astype(str)
     return frame

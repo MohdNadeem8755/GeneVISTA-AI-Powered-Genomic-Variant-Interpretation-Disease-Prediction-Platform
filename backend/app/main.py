@@ -12,10 +12,10 @@ from fastapi.responses import JSONResponse
 
 from .database import Database
 from . import auth, assistant
-from .ranking import rank, evaluation
-from .prediction import predict, bundle as prediction_bundle
+
+
 from .research_progress import progress as research_progress
-from .annotation_prediction import predict as annotation_predict, model_card as annotation_model_card
+from .ensemble_prediction import predict as annotation_predict, model_card as annotation_model_card
 from .tp53_evidence import evidence as tp53_evidence
 from .brca1_mavedb import evidence as brca1_mavedb_evidence
 from fastapi.staticfiles import StaticFiles
@@ -113,6 +113,7 @@ def detail(variation_id: int = PathParameter(..., ge=1, le=9223372036854775807))
     if result is None:
         raise HTTPException(status_code=404, detail="Variant not found in the prepared timelines.")
     if os.environ.get('GENEVISTA_ACTIVE_ONLY') != 'true':
+        from .prediction import predict
         result['prediction'] = predict(result.get('latest_details'), variation_id)
         result['prediction_support'] = prediction_support(result['prediction'])
     return result
@@ -121,6 +122,7 @@ def detail(variation_id: int = PathParameter(..., ge=1, le=9223372036854775807))
 @app.get('/api/model/evaluation')
 def model_evaluation():
     try:
+        from .ranking import evaluation
         return evaluation()
     except FileNotFoundError as error:
         raise HTTPException(503,'Disease ranking model is not installed.') from error
@@ -129,11 +131,13 @@ def model_evaluation():
 def disease_ranking(variation_id: int = PathParameter(...,ge=1,le=9223372036854775807)):
     record = database.detail(variation_id)
     if record is None: raise HTTPException(404,'Variant not found.')
+    from .ranking import rank
     return rank(record['latest_details'])
 
 @app.get('/api/model/prediction-evaluation')
 def prediction_evaluation():
     try:
+        from .prediction import bundle as prediction_bundle
         return prediction_bundle()['metadata']
     except FileNotFoundError as error:
         raise HTTPException(503,'The research prediction model is not installed.') from error
