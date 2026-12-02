@@ -39,14 +39,6 @@ def provision():
             raise RuntimeError('Database integrity check failed.')
     from backend.app.database import Database
     Database(target).stats()
-    if os.environ.get('GENEVISTA_ACTIVE_ONLY') == 'true':
-        from backend.app.ensemble_prediction import artifacts
-        artifacts()
-    else:
-        from backend.app.ranking import bundle
-        bundle()
-        from backend.app.prediction import bundle as prediction_bundle
-        prediction_bundle()
     from backend.app.auth import enabled
     if enabled():
         if not os.environ.get('GENEVISTA_USERNAME') or not re.fullmatch('[0-9a-f]{32}:[0-9a-f]{128}',os.environ.get('GENEVISTA_PASSWORD_HASH','')):

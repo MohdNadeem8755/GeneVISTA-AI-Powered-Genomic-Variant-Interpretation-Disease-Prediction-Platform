@@ -47,7 +47,10 @@ def artifacts():
     contexts={g:gene_context(g,index) for g in index}
     brca=json.load(gzip.open(meta['sources']['brca1']['path'],'rt'))
     tp53=json.load(gzip.open(meta['sources']['tp53']['path'],'rt'))
-    model=joblib.load(path)
+    from catboost import CatBoostClassifier
+    model=json.loads((RUN/'native.json').read_text())
+    for member in model['models']:
+        member['classifier']=CatBoostClassifier().load_model(str(RUN/member['path']))
     if model['metadata']['feature_profile']!='variant_identity_v2':raise ValueError('Unsupported feature profile')
     return model,meta,contexts,brca,tp53,evaluation
 

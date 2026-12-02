@@ -18,5 +18,6 @@ COPY reports/ reports/
 COPY data/ data/
 ENV GENEVISTA_ACTIVE_ONLY=true
 COPY deployment/ deployment/
+RUN python deployment/export_native.py
 COPY --from=web /build/dist frontend/dist
 CMD ["python", "deployment/start.py"]
