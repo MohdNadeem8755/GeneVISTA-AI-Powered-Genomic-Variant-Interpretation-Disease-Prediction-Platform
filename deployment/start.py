@@ -39,10 +39,16 @@ def provision():
             raise RuntimeError('Database integrity check failed.')
     from backend.app.database import Database
     Database(target).stats()
+    from backend.app import accounts, supabase_auth
     from backend.app.auth import enabled
     if enabled():
-        if not os.environ.get('GENEVISTA_USERNAME') or not re.fullmatch('[0-9a-f]{32}:[0-9a-f]{128}',os.environ.get('GENEVISTA_PASSWORD_HASH','')):
-            raise RuntimeError('Configure the workspace username and password hash before starting.')
+        username = os.environ.get('GENEVISTA_USERNAME', '').strip()
+        password_hash = os.environ.get('GENEVISTA_PASSWORD_HASH', '').strip()
+        has_admin = bool(username and re.fullmatch('[0-9a-f]{32}:[0-9a-f]{128}', password_hash))
+        if (username or password_hash) and not has_admin:
+            raise RuntimeError('Configure both GENEVISTA_USERNAME and a valid GENEVISTA_PASSWORD_HASH.')
+        if not has_admin and not supabase_auth.enabled() and not accounts.enabled():
+            raise RuntimeError('Configure workspace credentials or Supabase authentication before starting.')
 
 if __name__=='__main__':
     provision()

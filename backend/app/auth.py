@@ -40,16 +40,21 @@ def current(request: Request):
 @router.post('/login')
 def login(body: Credentials, request: Request, response: Response):
     if not enabled(): raise HTTPException(409,'Authentication is disabled in local mode.')
-    expected = os.environ.get('GENEVISTA_PASSWORD_HASH','')
-    username = os.environ.get('GENEVISTA_USERNAME','')
+    raw_username = body.username.strip()
+    admin_username = os.environ.get('GENEVISTA_USERNAME', '').strip()
+    expected = os.environ.get('GENEVISTA_PASSWORD_HASH', '').strip()
+    username = admin_username
+    local_account = False
     if accounts.enabled():
-        local_hash = accounts.credentials(body.username)
+        local_hash = accounts.credentials(raw_username)
         if local_hash:
-            expected, username = local_hash, body.username.strip().lower()
-            body.username = username
-    if (not expected or not username) and not supabase_auth.enabled():
+            expected, username = local_hash, raw_username.lower()
+            local_account = True
+    has_local = bool(expected and username)
+    if not has_local and not supabase_auth.enabled():
         if not accounts.enabled(): raise HTTPException(503,'Workspace login has not been configured.')
         expected, username = '00'*16 + ':' + '00'*64, '__unknown_account__'
+        has_local = True
     address = request.client.host if request.client else 'unknown'
     now = time.time()
     with _lock:
@@ -58,20 +63,26 @@ def login(body: Credentials, request: Request, response: Response):
         _attempts[address] = attempts + [now]
         _attempts.move_to_end(address)
         if len(_attempts)>10000: _attempts.popitem(last=False)
-    if supabase_auth.enabled() and body.username != os.environ.get('GENEVISTA_USERNAME'):
-        result = supabase_auth.call('token?grant_type=password', {'email': body.username, 'password': body.password})
-        username = result['user']['email']
+    candidate = raw_username.lower() if local_account else raw_username
+    if has_local and (local_account or candidate == admin_username or not supabase_auth.enabled()):
+        try:
+            salt, digest = expected.split(':')
+            actual = hashlib.scrypt(body.password.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1).hex()
+            valid = hmac.compare_digest(actual,digest) & hmac.compare_digest(candidate.encode(),username.encode())
+        except (ValueError,TypeError):
+            raise HTTPException(503,'Workspace credentials are not configured correctly.')
+        if valid:
+            return create_session(username, response, now, TTL)
+        if local_account or not supabase_auth.enabled():
+            raise HTTPException(401,'Invalid username or password.')
+    if supabase_auth.enabled():
+        result = supabase_auth.call('token?grant_type=password', {'email': raw_username, 'password': body.password})
         if not result.get('access_token'):
             raise HTTPException(401, 'Sign-in failed.')
-        return create_session(username, response, now, min(TTL, int(result['expires_in'])))
-    try:
-        salt, digest = expected.split(':')
-        actual = hashlib.scrypt(body.password.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1).hex()
-        valid = hmac.compare_digest(actual,digest) & hmac.compare_digest(body.username.encode(),username.encode())
-    except (ValueError,TypeError):
-        raise HTTPException(503,'Workspace credentials are not configured correctly.')
-    if not valid: raise HTTPException(401,'Invalid username or password.')
-    return create_session(username, response, now, TTL)
+        user_email = ((result.get('user') or {}).get('email') or raw_username).strip()
+        lifetime = min(TTL, int(result.get('expires_in') or TTL))
+        return create_session(user_email, response, now, lifetime)
+    raise HTTPException(401,'Invalid username or password.')
 
 
 def create_session(username, response, now, lifetime):
@@ -117,13 +128,28 @@ def account_limit(request):
         if len(_attempts) > 10000: _attempts.popitem(last=False)
 
 
+def _public_url():
+    for name in ('GENEVISTA_PUBLIC_URL', 'RENDER_EXTERNAL_URL'):
+        value = os.environ.get(name, '').strip().rstrip('/')
+        if value.startswith('https://'):
+            return value
+    return ''
+
+
 @router.post('/register')
 def register(body: Registration, request: Request):
     account_limit(request)
     if supabase_auth.enabled():
-        supabase_auth.call('signup', {'email': body.username, 'password': body.password,
-                           'data': {'name': body.name, 'dob': body.dob, 'gender': body.gender}})
-        return {'message': 'Check your email for confirmation, then sign in.'}
+        email = accounts.identity(body.username)
+        result = supabase_auth.call(
+            'signup',
+            {'email': email, 'password': body.password,
+             'data': {'name': body.name.strip(), 'dob': body.dob, 'gender': body.gender}},
+            redirect_to=_public_url(),
+        )
+        if result.get('access_token'):
+            return {'message': 'Account created. Sign in below.'}
+        return {'message': 'Check your email for a confirmation link, then sign in.'}
     return accounts.register(body.username, body.password, body.name, body.dob, body.gender)
 
 
@@ -131,7 +157,13 @@ def register(body: Registration, request: Request):
 def reset_password(body: Recovery, request: Request):
     account_limit(request)
     if supabase_auth.enabled():
-        supabase_auth.call('user', {'password': body.password}, method='PUT', token=body.recovery_code)
+        result = supabase_auth.call('user', {'password': body.password}, method='PUT', token=body.recovery_code.strip())
+        email = (result.get('email') or '').strip().lower()
+        if email:
+            with _lock:
+                for key, value in list(_sessions.items()):
+                    if value[0].lower() == email:
+                        del _sessions[key]
         return {'message': 'Password updated. Sign in with your new password.'}
     result = accounts.reset(body.username, body.recovery_code, body.password)
     with _lock:
@@ -149,5 +181,6 @@ def recovery_email(body: RecoveryEmail, request: Request):
     account_limit(request)
     if not supabase_auth.enabled():
         raise HTTPException(404, 'Email recovery is unavailable.')
-    supabase_auth.call('recover', {'email': body.username})
+    email = accounts.identity(body.username)
+    supabase_auth.call('recover', {'email': email}, redirect_to=_public_url())
     return {'message': 'If an account exists, check your email for the reset link.'}

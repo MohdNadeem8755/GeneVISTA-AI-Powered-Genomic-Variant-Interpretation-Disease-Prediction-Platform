@@ -16,3 +16,7 @@ services:
         sync: false
       - key: GENEVISTA_PASSWORD_HASH
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

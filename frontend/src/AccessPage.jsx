@@ -6,7 +6,24 @@ import {authApi} from './api';
 export function MolecularArt(){return <div className="gv-molecule" aria-hidden="true"><div className="gv-orbit orbit-one"/><div className="gv-orbit orbit-two"/><svg viewBox="0 0 440 500" className="gv-helix"><g transform="translate(220 10) rotate(18)"><MovingHelix center={0} start={30} end={430} amplitude={80} turns={1.7} count={26} stroke={3} nodeSize={5} speed={.35}/></g><MovingProtein x={352} y={385} size={42} speed={.22}/></svg><span className="molecule-tag tag-dna">01 / DNA</span><span className="molecule-tag tag-gene">02 / GENE</span><span className="molecule-tag tag-protein">03 / PROTEIN</span></div>;}
 export default function AccessPage({children}){
  const [resetToken,setResetToken]=useState('');
- useEffect(()=>{const params=new URLSearchParams(location.hash.slice(1));if(params.has('access_token')){if(params.get('type')==='recovery'){setResetToken(params.get('access_token'));setMode('forgot');}history.replaceState(null,'',location.pathname+location.search);}},[]);
+ useEffect(()=>{
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const query=new URLSearchParams(location.search);
+  const err=hash.get('error_description')||query.get('error_description');
+  if(err){
+   setError(err.replace(/\+/g,' '));
+   query.delete('error');query.delete('error_code');query.delete('error_description');
+   const clean=location.pathname+(query.toString()?'?'+query.toString():'');
+   history.replaceState(null,'',clean);
+   return;
+  }
+  if(hash.has('access_token')){
+   const type=hash.get('type');
+   if(type==='recovery'){setResetToken(hash.get('access_token'));setMode('forgot');}
+   else if(type==='signup'||type==='email'||type==='magiclink'){setMode('login');setNotice('Email confirmed. You can now sign in.');}
+   history.replaceState(null,'',location.pathname+location.search);
+  }
+ },[]);
  const [activeSection,setActiveSection]=useState(null);
  const [email,setEmail]=useState(''),[notice,setNotice]=useState('');
  const [session,setSession]=useState(null),[mode,setMode]=useState('login'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[recovery,setRecovery]=useState(null),[saved,setSaved]=useState(false),[local,setLocal]=useState(false),[show,setShow]=useState(false);
