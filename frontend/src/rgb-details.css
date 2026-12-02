@@ -1,0 +1,28 @@
+.search-input,.sidebar .brand{position:relative;isolation:isolate}
+.search-input:after,.sidebar .brand:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;background:conic-gradient(from var(--rgb-angle),#ff164f,#ff16f3,#702aff,#00d9ff,#00ff9d,#edff00,#ff6516,#ff164f);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:0;transition:opacity .15s}
+.search-input:hover:after,.search-input:focus-within:after,.sidebar .brand:hover:after,.sidebar .brand:focus-visible:after{opacity:1;animation:rgb-clockwise 1.25s linear infinite}
+.sidebar .brand{border-radius:12px;padding:7px;transition:filter .2s}
+.sidebar .brand:hover,.sidebar .brand:focus-visible{filter:drop-shadow(0 0 5px #8f73ed55)}
+.sidebar .brand:hover .brand-icon,.sidebar .brand:focus-visible .brand-icon{filter:hue-rotate(var(--rgb-angle));animation:rgb-clockwise 1.25s linear infinite}
+@media(prefers-reduced-motion:reduce){.search-input:after,.sidebar .brand:after,.sidebar .brand .brand-icon,.logo-dna .dna-thread,.logo-dna .dna-rungs{animation:none!important;transition:none!important}}
+.gv-auth-refined .gv-helix{animation-duration:22s}.gv-auth-refined .gv-orbit{animation-duration:50s}.gv-auth-refined .orbit-two{animation-duration:65s}
+.gv-auth-refined .motion-logo-orbital{width:68px;height:68px;filter:none}.gv-auth-refined .logo-dna-orbital{animation:none;filter:drop-shadow(0 0 2px #88dacc30)}.logo-orbit-track{transform-origin:48px 48px;animation:logo-orbit-turn 22s linear infinite}
+@keyframes logo-orbit-turn{to{transform:rotate(360deg)}}
+@media(max-width:760px){.gv-auth-refined .motion-logo-orbital{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.logo-orbit-track{animation:none!important}}
+.gv-auth .gv-wordmark{gap:0}.gv-auth .gv-wordmark .motion-logo{margin-right:13px}
+.gv-auth-refined .crystal-logo{width:76px;height:76px;perspective:350px;filter:none}
+.crystal-shell{animation:crystal-drift 10s ease-in-out infinite;filter:drop-shadow(0 4px 5px #7160c22b)}
+.crystal-dna{filter:drop-shadow(0 1px 1px #07121e);animation:crystal-dna-drift 10s ease-in-out infinite}
+.crystal-glint{animation:crystal-shine 5s ease-in-out infinite}
+.crystal-spark{animation:crystal-sparkle 6s ease-in-out infinite;pointer-events:none}
+@keyframes crystal-drift{0%,100%{transform:rotateY(-12deg) rotateZ(-5deg)}50%{transform:rotateY(12deg) rotateZ(3deg)}}
+@keyframes crystal-dna-drift{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
+@keyframes crystal-shine{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes crystal-sparkle{0%,100%{opacity:.25}50%{opacity:.9}}
+@media(max-width:760px){.gv-auth-refined .crystal-logo{width:62px;height:62px}}
+@media(prefers-reduced-motion:reduce){.crystal-logo *{animation:none!important}}
+.gv-auth-refined .helix-logo{width:78px;height:78px;filter:none;margin-left:-12px;margin-right:0}.helix-logo-svg{filter:drop-shadow(0 3px 2px #060c2180);animation:helix-logo-sway 9s ease-in-out infinite}.gv-auth-refined .gv-wordmark{font-size:29px;letter-spacing:-1px}.gv-auth .gv-wordmark .helix-logo{margin-right:0}
+@keyframes helix-logo-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(4deg)}}
+@media(max-width:760px){.gv-auth-refined .helix-logo{width:65px;height:65px}.gv-auth-refined .gv-wordmark{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.helix-logo-svg{animation:none!important}}

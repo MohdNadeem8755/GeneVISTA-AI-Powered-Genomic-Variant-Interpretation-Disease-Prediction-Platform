@@ -1,0 +1,64 @@
+{
+  "configs": [
+    {
+      "profile": "all",
+      "depth": 6,
+      "power": 0.0
+    },
+    {
+      "profile": "all",
+      "depth": 6,
+      "power": 0.25
+    },
+    {
+      "profile": "all",
+      "depth": 6,
+      "power": 0.5
+    },
+    {
+      "profile": "all",
+      "depth": 6,
+      "power": 0.75
+    },
+    {
+      "profile": "all",
+      "depth": 6,
+      "power": 1.0
+    },
+    {
+      "profile": "all",
+      "depth": 8,
+      "power": 0.5
+    },
+    {
+      "profile": "population_sequence",
+      "depth": 6,
+      "power": 0.5
+    },
+    {
+      "profile": "biological_context",
+      "depth": 6,
+      "power": 0.5
+    }
+  ],
+  "modulus": 5,
+  "max_iterations": 800,
+  "patience": 100,
+  "seed": 20261030,
+  "learning_rate": 0.05,
+  "l2_leaf_reg": 20,
+  "threads": 16,
+  "stopping": "10% of train loci, unweighted macro F1",
+  "selection": [
+    "macro_f1",
+    "balanced_accuracy"
+  ],
+  "feature_profile": "variant_identity_v2",
+  "preprocessing_sha256": "dfc76851b1b6139ab0e925986815cdfa192053dd3d8ff93b5b93c44de18a7375",
+  "revised_features_sha256": "a63d95d26536486189deedf3f892ad4f45f4fd7a028e316eaa313731e4e3ec8f",
+  "validation": "Previously inspected development data; not independent evaluation",
+  "pretrained_scores": false,
+  "final_test_rows_read": 0,
+  "feature_report_sha256": "75018dfcfe899afd3af2077a859243825c7f9feef6e91c101e8cdbaec11ff583",
+  "script_sha256": "7adf448ae29da463665107a75db3a201b811d08188a8404a38eb0406476b66f4"
+}

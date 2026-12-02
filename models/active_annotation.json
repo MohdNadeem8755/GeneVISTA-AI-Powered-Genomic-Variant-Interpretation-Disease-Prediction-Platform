@@ -1,0 +1,6 @@
+{
+  "model_id": "biological_corrected_20261109",
+  "activated_at": "2026-12-01T19:04:56.247859+00:00",
+  "previous_model": "annotation_prediction_v4",
+  "rollback": "Remove this configuration file to restore annotation_prediction_v4. Original artifacts are unchanged."
+}

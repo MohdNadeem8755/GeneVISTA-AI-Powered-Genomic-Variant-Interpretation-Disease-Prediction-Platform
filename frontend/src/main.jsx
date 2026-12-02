@@ -1,0 +1,16 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import Login from './Login.jsx';
+import AccessPage from './AccessPage.jsx';
+import LegacyApp from './LegacyApp.jsx';
+import './integration.css';
+import '../styles.css';
+import './overrides.css';
+import './knowledge.css';
+import './science.css';
+import './workspace.css';
+import './access-refined.css';
+import './rgb-details.css';
+const legacy=new URLSearchParams(location.search).get('legacy')==='1';
+document.documentElement.dataset.preview=legacy?'false':'true';
+createRoot(document.getElementById('root')).render(legacy?<Login><LegacyApp /></Login>:<AccessPage><LegacyApp /></AccessPage>);

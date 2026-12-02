@@ -1,0 +1,399 @@
+{
+  "status": "complete",
+  "model_sha256": "4bcb109a50aa7ff2175d588c1353b878396cffb859cdb1631ddbd45a86300d19",
+  "evaluated_at": "2026-11-09T07:55:03.085330+00:00",
+  "scores": {
+    "training": {
+      "n": 295067,
+      "accuracy": 0.816431522332216,
+      "balanced_accuracy": 0.655477982812217,
+      "macro_precision": 0.5542789170268547,
+      "macro_recall": 0.655477982812217,
+      "macro_f1": 0.578072184929335,
+      "classification_report": {
+        "Benign": {
+          "precision": 0.6485564901113889,
+          "recall": 0.7111166500498505,
+          "f1-score": 0.6783973368208298,
+          "support": 4012.0
+        },
+        "Likely benign": {
+          "precision": 0.30240607008552695,
+          "recall": 0.5742905896479807,
+          "f1-score": 0.3961893965817928,
+          "support": 15823.0
+        },
+        "Likely pathogenic": {
+          "precision": 0.2100125156445557,
+          "recall": 0.5734791524265208,
+          "f1-score": 0.30743862220593626,
+          "support": 8778.0
+        },
+        "Pathogenic": {
+          "precision": 0.6532752120640904,
+          "recall": 0.5677280638886045,
+          "f1-score": 0.6075047932073404,
+          "support": 9767.0
+        },
+        "Uncertain significance": {
+          "precision": 0.9571442972287113,
+          "recall": 0.8507754580481287,
+          "f1-score": 0.9008307758307759,
+          "support": 256687.0
+        },
+        "accuracy": 0.816431522332216,
+        "macro avg": {
+          "precision": 0.5542789170268547,
+          "recall": 0.655477982812217,
+          "f1-score": 0.578072184929335,
+          "support": 295067.0
+        },
+        "weighted avg": {
+          "precision": 0.8855531352763755,
+          "recall": 0.816431522332216,
+          "f1-score": 0.8433826210118144,
+          "support": 295067.0
+        }
+      },
+      "class_order": [
+        "Benign",
+        "Likely benign",
+        "Likely pathogenic",
+        "Pathogenic",
+        "Uncertain significance"
+      ],
+      "confusion_matrix": [
+        [
+          2853,
+          466,
+          35,
+          3,
+          655
+        ],
+        [
+          840,
+          9087,
+          223,
+          25,
+          5648
+        ],
+        [
+          3,
+          76,
+          5034,
+          1704,
+          1961
+        ],
+        [
+          13,
+          35,
+          2660,
+          5545,
+          1514
+        ],
+        [
+          690,
+          20385,
+          16018,
+          1211,
+          218383
+        ]
+      ]
+    },
+    "early_stopping": {
+      "n": 32595,
+      "accuracy": 0.8133456051541648,
+      "balanced_accuracy": 0.6442895992463764,
+      "macro_precision": 0.5491237521087489,
+      "macro_recall": 0.6442895992463764,
+      "macro_f1": 0.5715008052820524,
+      "classification_report": {
+        "Benign": {
+          "precision": 0.6518046709129511,
+          "recall": 0.7106481481481481,
+          "f1-score": 0.6799557032115172,
+          "support": 432.0
+        },
+        "Likely benign": {
+          "precision": 0.2967130589280426,
+          "recall": 0.5579064587973274,
+          "f1-score": 0.38739609510922096,
+          "support": 1796.0
+        },
+        "Likely pathogenic": {
+          "precision": 0.20871559633027523,
+          "recall": 0.555442522889115,
+          "f1-score": 0.30341761600444567,
+          "support": 983.0
+        },
+        "Pathogenic": {
+          "precision": 0.6336633663366337,
+          "recall": 0.5475285171102662,
+          "f1-score": 0.5874553799082101,
+          "support": 1052.0
+        },
+        "Uncertain significance": {
+          "precision": 0.9547220680358417,
+          "recall": 0.8499223492870253,
+          "f1-score": 0.8992792321768682,
+          "support": 28332.0
+        },
+        "accuracy": 0.8133456051541648,
+        "macro avg": {
+          "precision": 0.5491237521087489,
+          "recall": 0.6442895992463764,
+          "f1-score": 0.5715008052820524,
+          "support": 32595.0
+        },
+        "weighted avg": {
+          "precision": 0.8815905260266736,
+          "recall": 0.8133456051541648,
+          "f1-score": 0.8401333343406773,
+          "support": 32595.0
+        }
+      },
+      "class_order": [
+        "Benign",
+        "Likely benign",
+        "Likely pathogenic",
+        "Pathogenic",
+        "Uncertain significance"
+      ],
+      "confusion_matrix": [
+        [
+          307,
+          44,
+          7,
+          1,
+          73
+        ],
+        [
+          90,
+          1002,
+          27,
+          2,
+          675
+        ],
+        [
+          0,
+          12,
+          546,
+          196,
+          229
+        ],
+        [
+          0,
+          6,
+          305,
+          576,
+          165
+        ],
+        [
+          74,
+          2313,
+          1731,
+          134,
+          24080
+        ]
+      ]
+    },
+    "validation": {
+      "n": 73770,
+      "accuracy": 0.8150874339162261,
+      "balanced_accuracy": 0.649750656555147,
+      "macro_precision": 0.5511140475691347,
+      "macro_recall": 0.649750656555147,
+      "macro_f1": 0.5732377478905027,
+      "classification_report": {
+        "Benign": {
+          "precision": 0.6403508771929824,
+          "recall": 0.7025986525505293,
+          "f1-score": 0.6700321248279028,
+          "support": 1039.0
+        },
+        "Likely benign": {
+          "precision": 0.29238592265489094,
+          "recall": 0.572139303482587,
+          "f1-score": 0.38699964576691465,
+          "support": 3819.0
+        },
+        "Likely pathogenic": {
+          "precision": 0.20463642428285525,
+          "recall": 0.5592525068368277,
+          "f1-score": 0.2996336996336996,
+          "support": 2194.0
+        },
+        "Pathogenic": {
+          "precision": 0.661191928671985,
+          "recall": 0.5649558941459503,
+          "f1-score": 0.6092972972972973,
+          "support": 2494.0
+        },
+        "Uncertain significance": {
+          "precision": 0.9570050850429599,
+          "recall": 0.8498069257598405,
+          "f1-score": 0.9002259719266993,
+          "support": 64224.0
+        },
+        "accuracy": 0.8150874339162261,
+        "macro avg": {
+          "precision": 0.5511140475691347,
+          "recall": 0.649750656555147,
+          "f1-score": 0.5732377478905027,
+          "support": 73770.0
+        },
+        "weighted avg": {
+          "precision": 0.8857615015156041,
+          "recall": 0.8150874339162261,
+          "f1-score": 0.8427167092633342,
+          "support": 73770.0
+        }
+      },
+      "class_order": [
+        "Benign",
+        "Likely benign",
+        "Likely pathogenic",
+        "Pathogenic",
+        "Uncertain significance"
+      ],
+      "confusion_matrix": [
+        [
+          730,
+          116,
+          10,
+          0,
+          183
+        ],
+        [
+          227,
+          2185,
+          67,
+          7,
+          1333
+        ],
+        [
+          2,
+          17,
+          1227,
+          405,
+          543
+        ],
+        [
+          0,
+          11,
+          681,
+          1409,
+          393
+        ],
+        [
+          181,
+          5144,
+          4011,
+          310,
+          54578
+        ]
+      ]
+    },
+    "internal_test": {
+      "n": 200134,
+      "accuracy": 0.815028930616487,
+      "balanced_accuracy": 0.6535082849932408,
+      "macro_precision": 0.548171375077216,
+      "macro_recall": 0.6535082849932408,
+      "macro_f1": 0.575451468628496,
+      "classification_report": {
+        "Benign": {
+          "precision": 0.6233243967828418,
+          "recall": 0.7050796057619408,
+          "f1-score": 0.6616862326574173,
+          "support": 2638.0
+        },
+        "Likely benign": {
+          "precision": 0.29871525572761465,
+          "recall": 0.5579888675974085,
+          "f1-score": 0.38911867642379894,
+          "support": 10959.0
+        },
+        "Likely pathogenic": {
+          "precision": 0.21516241011653855,
+          "recall": 0.570700427490957,
+          "f1-score": 0.31250562708202034,
+          "support": 6082.0
+        },
+        "Pathogenic": {
+          "precision": 0.6477331052181352,
+          "recall": 0.5837187789084182,
+          "f1-score": 0.6140621198605142,
+          "support": 6486.0
+        },
+        "Uncertain significance": {
+          "precision": 0.9559217075409497,
+          "recall": 0.8500537452074794,
+          "f1-score": 0.8998846871187297,
+          "support": 173969.0
+        },
+        "accuracy": 0.815028930616487,
+        "macro avg": {
+          "precision": 0.548171375077216,
+          "recall": 0.6535082849932408,
+          "f1-score": 0.575451468628496,
+          "support": 200134.0
+        },
+        "weighted avg": {
+          "precision": 0.883050898319112,
+          "recall": 0.815028930616487,
+          "f1-score": 0.841663011399188,
+          "support": 200134.0
+        }
+      },
+      "class_order": [
+        "Benign",
+        "Likely benign",
+        "Likely pathogenic",
+        "Pathogenic",
+        "Uncertain significance"
+      ],
+      "confusion_matrix": [
+        [
+          1860,
+          326,
+          26,
+          7,
+          419
+        ],
+        [
+          598,
+          6115,
+          175,
+          20,
+          4051
+        ],
+        [
+          6,
+          48,
+          3471,
+          1167,
+          1390
+        ],
+        [
+          5,
+          39,
+          1697,
+          3786,
+          959
+        ],
+        [
+          515,
+          13943,
+          10763,
+          865,
+          147883
+        ]
+      ]
+    }
+  },
+  "model_refit": false,
+  "production_model_changed": false,
+  "locus_overlap": 0,
+  "test_scope": "Previously inspected internal test extension; not untouched later/external validation"
+}
